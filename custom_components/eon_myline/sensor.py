@@ -1,0 +1,264 @@
+"""Sensors: what to pay, due date, balance, meter index, monthly consumption."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import date
+from typing import Any
+
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorEntityDescription,
+    SensorStateClass,
+)
+from homeassistant.const import EntityCategory, UnitOfEnergy, UnitOfVolume
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.util import dt as dt_util
+
+from .coordinator import ContractData, EonConfigEntry, EonCoordinator, MeterData
+from .entity import EonEntity
+from .parse import (
+    KIND_COLLECTIVE,
+    KIND_GAS,
+    balance_value,
+    invoice_summary,
+    invoices_due,
+    meter_registers,
+    monthly_consumption,
+    next_due_date,
+    total_due,
+)
+
+PARALLEL_UPDATES = 0
+CURRENCY = "RON"
+
+
+@dataclass(frozen=True, kw_only=True)
+class ContractSensorDescription(SensorEntityDescription):
+    """A sensor computed from the contract data."""
+
+    value: Callable[[ContractData], Any]
+    attrs: Callable[[ContractData], dict[str, Any]] | None = None
+    exists: Callable[[ContractData], bool] = lambda _: True
+
+
+def _days_until(data: ContractData) -> int | None:
+    due = next_due_date(data.invoices)
+    return (due - dt_util.now().date()).days if due else None
+
+
+CONTRACT_SENSORS: tuple[ContractSensorDescription, ...] = (
+    ContractSensorDescription(
+        key="total_due",
+        translation_key="total_due",
+        device_class=SensorDeviceClass.MONETARY,
+        native_unit_of_measurement=CURRENCY,
+        suggested_display_precision=2,
+        value=lambda d: total_due(d.invoices),
+        attrs=lambda d: {"invoices": [invoice_summary(i) for i in invoices_due(d.invoices)]},
+    ),
+    ContractSensorDescription(
+        key="unpaid_invoices",
+        translation_key="unpaid_invoices",
+        state_class=SensorStateClass.MEASUREMENT,
+        value=lambda d: len(invoices_due(d.invoices)),
+    ),
+    ContractSensorDescription(
+        key="next_due_date",
+        translation_key="next_due_date",
+        device_class=SensorDeviceClass.DATE,
+        value=lambda d: next_due_date(d.invoices),
+    ),
+    ContractSensorDescription(
+        key="days_until_due",
+        translation_key="days_until_due",
+        native_unit_of_measurement="d",
+        value=_days_until,
+    ),
+    ContractSensorDescription(
+        key="balance",
+        translation_key="balance",
+        device_class=SensorDeviceClass.MONETARY,
+        native_unit_of_measurement=CURRENCY,
+        suggested_display_precision=2,
+        value=lambda d: balance_value(d.balance),
+        attrs=lambda d: {k: v for k, v in d.balance.items() if not isinstance(v, dict | list)},
+    ),
+    ContractSensorDescription(
+        key="prosumer_balance",
+        translation_key="prosumer_balance",
+        device_class=SensorDeviceClass.MONETARY,
+        native_unit_of_measurement=CURRENCY,
+        suggested_display_precision=2,
+        value=lambda d: balance_value(d.prosum),
+        attrs=lambda d: {k: v for k, v in d.prosum.items() if not isinstance(v, dict | list)},
+        exists=lambda d: balance_value(d.prosum) is not None,
+    ),
+    ContractSensorDescription(
+        key="last_update_problems",
+        translation_key="last_update_problems",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value=lambda d: len(d.errors),
+        attrs=lambda d: {"problems": d.errors},
+    ),
+)
+
+
+async def async_setup_entry(
+    hass: HomeAssistant, entry: EonConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
+) -> None:
+    """Create the sensors of every selected contract."""
+    coordinator = entry.runtime_data
+    entities: list[SensorEntity] = []
+    for code, data in (coordinator.data or {}).items():
+        entities.extend(
+            ContractSensor(coordinator, code, desc)
+            for desc in CONTRACT_SENSORS
+            if desc.exists(data)
+        )
+        collective = data.kind == KIND_COLLECTIVE
+        for meter_code, meter in data.meters.items():
+            suffix = ("gas" if meter.kind == KIND_GAS else "electricity") if collective else None
+            registers = meter_registers(meter.meter)
+            devices = sorted({r["device"] for r in registers}) or [""]
+            for device in devices:
+                entities.append(
+                    MeterIndexSensor(coordinator, code, meter_code, device, False, suffix)
+                )
+                if any(r["device"] == device and r["delivered"] for r in registers):
+                    entities.append(
+                        MeterIndexSensor(coordinator, code, meter_code, device, True, suffix)
+                    )
+            entities.append(ConsumptionSensor(coordinator, code, meter_code, suffix))
+    async_add_entities(entities)
+
+
+class ContractSensor(EonEntity, SensorEntity):
+    """Value from the contract's invoices / balance."""
+
+    entity_description: ContractSensorDescription
+
+    def __init__(
+        self, coordinator: EonCoordinator, contract: str, description: ContractSensorDescription
+    ) -> None:
+        super().__init__(coordinator, contract, description.key)
+        self.entity_description = description
+
+    @property
+    def native_value(self) -> Any:
+        data = self.contract_data
+        return self.entity_description.value(data) if data else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        data = self.contract_data
+        if not data or self.entity_description.attrs is None:
+            return None
+        return self.entity_description.attrs(data)
+
+
+def _key(base: str, suffix: str | None) -> str:
+    return f"{base}_{suffix}" if suffix else base
+
+
+class _MeterSensor(EonEntity, SensorEntity):
+    def __init__(self, coordinator: EonCoordinator, contract: str, meter: str, key: str) -> None:
+        super().__init__(coordinator, contract, key, meter)
+
+    @property
+    def _gas(self) -> bool:
+        meter: MeterData | None = self.meter_data
+        return bool(meter and meter.unit == "m3")
+
+    @property
+    def native_unit_of_measurement(self) -> str:
+        return UnitOfVolume.CUBIC_METERS if self._gas else UnitOfEnergy.KILO_WATT_HOUR
+
+
+class MeterIndexSensor(_MeterSensor):
+    """Last index of a meter register (usable in the Energy dashboard)."""
+
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+
+    def __init__(
+        self,
+        coordinator: EonCoordinator,
+        contract: str,
+        meter: str,
+        device: str,
+        delivered: bool,
+        suffix: str | None,
+    ) -> None:
+        key = _key("delivered_index" if delivered else "meter_index", suffix)
+        super().__init__(coordinator, contract, meter, key)
+        self._device = device
+        self._delivered = delivered
+        self._attr_unique_id = f"{contract}_{meter}_{device or 'meter'}_{key}"
+
+    @property
+    def device_class(self) -> SensorDeviceClass:
+        if self._gas and not self._delivered:
+            return SensorDeviceClass.GAS
+        return SensorDeviceClass.ENERGY
+
+    def _register(self) -> dict[str, Any] | None:
+        meter = self.meter_data
+        if meter is None:
+            return None
+        for reg in meter_registers(meter.meter):
+            if reg["device"] == self._device and reg["delivered"] == self._delivered:
+                return reg
+        return None
+
+    @property
+    def native_value(self) -> float | None:
+        reg = self._register()
+        return reg["value"] if reg else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        reg = self._register()
+        if not reg:
+            return None
+        return {
+            "meter_number": reg["device"],
+            "register": reg["code"],
+            "previous_index": reg["old_value"],
+            "min_accepted": reg["min_value"],
+            "max_accepted": reg["max_value"],
+            "contract": self._meter,
+        }
+
+
+class ConsumptionSensor(_MeterSensor):
+    """Consumption of the last invoiced month (history in the attributes)."""
+
+    def __init__(
+        self, coordinator: EonCoordinator, contract: str, meter: str, suffix: str | None
+    ) -> None:
+        super().__init__(coordinator, contract, meter, _key("last_month_consumption", suffix))
+
+    def _months(self) -> list[dict[str, Any]]:
+        meter = self.meter_data
+        return monthly_consumption(meter.graphic) if meter else []
+
+    @property
+    def native_value(self) -> float | None:
+        months = self._months()
+        return months[-1]["value"] if months else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        months = self._months()
+        if not months:
+            return None
+        last = months[-1]
+        return {
+            "month": date(last["year"], last["month"], 1).isoformat()[:7],
+            "per_day": last["per_day"],
+            "history": {f"{m['year']}-{m['month']:02d}": m["value"] for m in months[-24:]},
+        }

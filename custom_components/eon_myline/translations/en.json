@@ -1,0 +1,124 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "E.ON Myline account",
+        "description": "Use the e-mail and password of your E.ON Myline account. They stay in Home Assistant and are only sent to E.ON.",
+        "data": {
+          "username": "E-mail",
+          "password": "Password"
+        }
+      },
+      "mfa": {
+        "title": "Two-factor code",
+        "description": "E.ON sent a code to {recipient}. Type it below, or tick \"Send the code again\".",
+        "data": {
+          "code": "Code",
+          "resend": "Send the code again"
+        }
+      },
+      "contracts": {
+        "title": "Contracts",
+        "description": "Choose the contracts (collection codes) to follow.",
+        "data": {
+          "contracts": "Contracts"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Log in to E.ON Myline again",
+        "description": "The E.ON session of {username} ended and could not be renewed automatically. Type the password; if your account uses two-factor login, a code follows.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "E-mail or password refused by E.ON.",
+      "cannot_connect": "E.ON Myline could not be reached. Try again later.",
+      "invalid_code": "The code is wrong or expired.",
+      "resend_failed": "The code could not be sent again.",
+      "no_contract": "Choose at least one contract.",
+      "unknown": "Unexpected answer from E.ON."
+    },
+    "abort": {
+      "already_configured": "This account is already added.",
+      "reauth_successful": "Logged in again."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "update_hours": "Read the account every"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "total_due": {
+        "name": "Total to pay"
+      },
+      "unpaid_invoices": {
+        "name": "Unpaid invoices"
+      },
+      "next_due_date": {
+        "name": "Next due date"
+      },
+      "days_until_due": {
+        "name": "Days until due"
+      },
+      "balance": {
+        "name": "Balance"
+      },
+      "prosumer_balance": {
+        "name": "Prosumer balance"
+      },
+      "last_update_problems": {
+        "name": "Update problems"
+      },
+      "meter_index": {
+        "name": "Meter index"
+      },
+      "meter_index_gas": {
+        "name": "Meter index gas"
+      },
+      "meter_index_electricity": {
+        "name": "Meter index electricity"
+      },
+      "delivered_index": {
+        "name": "Delivered energy index"
+      },
+      "delivered_index_gas": {
+        "name": "Delivered energy index gas"
+      },
+      "delivered_index_electricity": {
+        "name": "Delivered energy index electricity"
+      },
+      "last_month_consumption": {
+        "name": "Last month consumption"
+      },
+      "last_month_consumption_gas": {
+        "name": "Last month consumption gas"
+      },
+      "last_month_consumption_electricity": {
+        "name": "Last month consumption electricity"
+      }
+    },
+    "binary_sensor": {
+      "overdue": {
+        "name": "Overdue invoice"
+      },
+      "reading_window": {
+        "name": "Self-reading window open"
+      },
+      "reading_window_gas": {
+        "name": "Self-reading window open gas"
+      },
+      "reading_window_electricity": {
+        "name": "Self-reading window open electricity"
+      }
+    }
+  }
+}

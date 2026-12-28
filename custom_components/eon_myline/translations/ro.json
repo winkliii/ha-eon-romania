@@ -1,0 +1,124 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Cont E.ON Myline",
+        "description": "Scrie e-mailul și parola contului E.ON Myline. Rămân în Home Assistant și se trimit doar către E.ON.",
+        "data": {
+          "username": "E-mail",
+          "password": "Parolă"
+        }
+      },
+      "mfa": {
+        "title": "Cod de verificare (2FA)",
+        "description": "E.ON a trimis un cod la {recipient}. Scrie-l mai jos sau bifează „Trimite codul din nou”.",
+        "data": {
+          "code": "Cod",
+          "resend": "Trimite codul din nou"
+        }
+      },
+      "contracts": {
+        "title": "Contracte",
+        "description": "Alege contractele (codurile de încasare) urmărite.",
+        "data": {
+          "contracts": "Contracte"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Autentificare din nou în E.ON Myline",
+        "description": "Sesiunea E.ON pentru {username} s-a încheiat și nu s-a putut reînnoi singură. Scrie parola; dacă ai verificarea în doi pași, urmează codul.",
+        "data": {
+          "password": "Parolă"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "E.ON a refuzat e-mailul sau parola.",
+      "cannot_connect": "E.ON Myline nu răspunde. Încearcă mai târziu.",
+      "invalid_code": "Codul e greșit sau a expirat.",
+      "resend_failed": "Codul nu s-a putut retrimite.",
+      "no_contract": "Alege cel puțin un contract.",
+      "unknown": "Răspuns neașteptat de la E.ON."
+    },
+    "abort": {
+      "already_configured": "Contul e deja adăugat.",
+      "reauth_successful": "Autentificare reușită."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opțiuni",
+        "data": {
+          "update_hours": "Citește contul la fiecare"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "total_due": {
+        "name": "Total de plată"
+      },
+      "unpaid_invoices": {
+        "name": "Facturi neachitate"
+      },
+      "next_due_date": {
+        "name": "Data scadenței"
+      },
+      "days_until_due": {
+        "name": "Zile până la scadență"
+      },
+      "balance": {
+        "name": "Sold"
+      },
+      "prosumer_balance": {
+        "name": "Sold prosumator"
+      },
+      "last_update_problems": {
+        "name": "Probleme la actualizare"
+      },
+      "meter_index": {
+        "name": "Index contor"
+      },
+      "meter_index_gas": {
+        "name": "Index contor gaz"
+      },
+      "meter_index_electricity": {
+        "name": "Index contor curent"
+      },
+      "delivered_index": {
+        "name": "Index energie livrată"
+      },
+      "delivered_index_gas": {
+        "name": "Index energie livrată gaz"
+      },
+      "delivered_index_electricity": {
+        "name": "Index energie livrată curent"
+      },
+      "last_month_consumption": {
+        "name": "Consum ultima lună"
+      },
+      "last_month_consumption_gas": {
+        "name": "Consum ultima lună gaz"
+      },
+      "last_month_consumption_electricity": {
+        "name": "Consum ultima lună curent"
+      }
+    },
+    "binary_sensor": {
+      "overdue": {
+        "name": "Factură restantă"
+      },
+      "reading_window": {
+        "name": "Perioadă de autocitire"
+      },
+      "reading_window_gas": {
+        "name": "Perioadă de autocitire gaz"
+      },
+      "reading_window_electricity": {
+        "name": "Perioadă de autocitire curent"
+      }
+    }
+  }
+}
