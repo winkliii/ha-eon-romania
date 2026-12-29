@@ -20,7 +20,14 @@ from .api import (
     EonMfaRequired,
     EonReauthRequired,
 )
-from .const import CONF_CONTRACTS, CONF_UPDATE_HOURS, DEFAULT_UPDATE_HOURS, DOMAIN
+from .const import (
+    CONF_CONTRACTS,
+    CONF_UPDATE_HOURS,
+    DEFAULT_UPDATE_HOURS,
+    DOMAIN,
+    PAYMENT_PAGES,
+)
+from .history import async_import_history
 from .parse import KIND_COLLECTIVE, KIND_GAS, contract_address, contract_kind, meter_unit
 
 _LOGGER = logging.getLogger(__name__)
@@ -36,6 +43,7 @@ class MeterData:
     info: dict[str, Any] = field(default_factory=dict)
     meter: dict[str, Any] = field(default_factory=dict)
     graphic: dict[str, Any] = field(default_factory=dict)
+    history: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -49,6 +57,7 @@ class ContractData:
     invoices: list[dict[str, Any]] = field(default_factory=list)
     balance: dict[str, Any] = field(default_factory=dict)
     prosum: dict[str, Any] = field(default_factory=dict)
+    payments: list[dict[str, Any]] = field(default_factory=list)
     meters: dict[str, MeterData] = field(default_factory=dict)
     errors: list[str] = field(default_factory=list)
 
@@ -97,6 +106,7 @@ class EonCoordinator(DataUpdateCoordinator[dict[str, ContractData]]):
         for code in wanted:
             info = by_code.get(code, {"accountContract": code})
             result[code] = await self._fetch_contract(code, info, previous.get(code))
+        await async_import_history(self.hass, result)
         return result
 
     async def _part(self, data: ContractData, name: str, call, fallback, quiet: bool = False):
@@ -120,6 +130,13 @@ class EonCoordinator(DataUpdateCoordinator[dict[str, ContractData]]):
         )
         data.balance = await self._part(
             data, "balance", c.invoice_balance(code), old.balance if old else {}
+        )
+        data.payments = await self._part(
+            data,
+            "payments",
+            c.payments(code, PAYMENT_PAGES),
+            old.payments if old else [],
+            True,
         )
         if kind != KIND_GAS:
             # Only prosumers have it; an error here just means "not a prosumer".
@@ -149,6 +166,13 @@ class EonCoordinator(DataUpdateCoordinator[dict[str, ContractData]]):
                 c.graphic_consumption(sub_code),
                 prev.graphic if prev else {},
             )
+            history = await self._part(
+                data,
+                f"history {sub_code}",
+                c.meter_history(sub_code),
+                prev.history if prev else {},
+                True,
+            )
             data.meters[sub_code] = MeterData(
                 code=sub_code,
                 kind=sub_kind,
@@ -156,6 +180,7 @@ class EonCoordinator(DataUpdateCoordinator[dict[str, ContractData]]):
                 info=sub,
                 meter=meter,
                 graphic=graphic,
+                history=history,
             )
 
         if old is None and data.errors and len(data.errors) >= 2 + len(subs) * 2:

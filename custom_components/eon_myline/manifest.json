@@ -1,13 +1,20 @@
 {
   "domain": "eon_myline",
   "name": "E.ON Myline România",
-  "codeowners": ["@winkliii"],
+  "after_dependencies": [
+    "recorder"
+  ],
+  "codeowners": [
+    "@winkliii"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/winkliii/ha-eon-romania",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/winkliii/ha-eon-romania/issues",
-  "loggers": ["custom_components.eon_myline"],
+  "loggers": [
+    "custom_components.eon_myline"
+  ],
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

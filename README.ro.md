@@ -18,11 +18,24 @@ senzorii de contor apar o dată pentru gaz și o dată pentru curent.
 | `Data scadenței` / `Zile până la scadență` | cea mai apropiată scadență (zile negative = restanță) |
 | `Factură restantă` (binar) | pornit când o factură neachitată a trecut de scadență |
 | `Sold` / `Sold prosumator` (RON) | soldul din Myline (cel de prosumator doar dacă ești prosumator) |
-| `Index contor` (m³ / kWh) | ultimul index al fiecărui contor, `total_increasing` — merge în panoul Energie |
+| `Ultima plată` (RON) / `Data ultimei plăți` | cea mai nouă plată; ultimele 24 de plăți și `paid_this_year` (plătit anul ăsta) în atribute |
+| `Index contor` (m³ / kWh) | ultimul index al fiecărui contor, `total_increasing` — merge în panoul Energie; citirile vechi (luna, valoarea, cine a citit) în atributul `readings` |
 | `Index energie livrată` (kWh) | prosumatori: energia dată în rețea |
 | `Consum ultima lună` | ultima lună facturată, istoricul pe 24 de luni în atribute |
 | `Perioadă de autocitire` (binar) | pornit cât E.ON primește autocitirea; începutul / sfârșitul în atribute |
 | `Probleme la actualizare` (diagnostic, oprit) | ce cerere a eșuat la ultima actualizare |
+
+### Istoricul în panoul Energie
+
+Home Assistant ține doar ce arată un senzor din ziua în care există. Integrarea scrie și
+istoricul pe care îl păstrează E.ON în statisticile pe termen lung ale HA, deci trecutul apare
+în panoul Energie și în graficele de statistici:
+
+* `eon_myline:<contract>_consumption` — consumul facturat pe fiecare lună (24 de luni, m³ sau kWh);
+* `eon_myline:<contract>_<contor>_returned` — prosumatori: energia dată în rețea, din citirile lunare.
+
+Le adaugi din **Setări → Tablouri de bord → Energie** (consum gaz, consum din rețea, energie
+dată în rețea). E.ON știe doar luni întregi, așa că fiecare lună e pusă la prima ei oră.
 
 ## Instalare
 

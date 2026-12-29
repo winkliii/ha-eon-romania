@@ -29,6 +29,8 @@ from .parse import (
     meter_registers,
     monthly_consumption,
     next_due_date,
+    payment_list,
+    reading_history,
     total_due,
 )
 
@@ -48,6 +50,28 @@ class ContractSensorDescription(SensorEntityDescription):
 def _days_until(data: ContractData) -> int | None:
     due = next_due_date(data.invoices)
     return (due - dt_util.now().date()).days if due else None
+
+
+def _last_payment(data: ContractData, field: str) -> Any:
+    payments = payment_list(data.payments)
+    return payments[0][field] if payments else None
+
+
+def _payment_attrs(data: ContractData) -> dict[str, Any]:
+    payments = payment_list(data.payments)
+    year = dt_util.now().year
+    return {
+        "paid_this_year": round(sum(p["value"] for p in payments if p["date"].year == year), 2),
+        "payments": [
+            {
+                "date": p["date"].isoformat(),
+                "value": p["value"],
+                **({"channel": p["channel"]} if p["channel"] else {}),
+                **({"document": p["document"]} if p["document"] else {}),
+            }
+            for p in payments[:24]
+        ],
+    }
 
 
 CONTRACT_SENSORS: tuple[ContractSensorDescription, ...] = (
@@ -96,6 +120,23 @@ CONTRACT_SENSORS: tuple[ContractSensorDescription, ...] = (
         value=lambda d: balance_value(d.prosum),
         attrs=lambda d: {k: v for k, v in d.prosum.items() if not isinstance(v, dict | list)},
         exists=lambda d: balance_value(d.prosum) is not None,
+    ),
+    ContractSensorDescription(
+        key="last_payment",
+        translation_key="last_payment",
+        device_class=SensorDeviceClass.MONETARY,
+        native_unit_of_measurement=CURRENCY,
+        suggested_display_precision=2,
+        value=lambda d: _last_payment(d, "value"),
+        attrs=lambda d: _payment_attrs(d),
+        exists=lambda d: bool(payment_list(d.payments)),
+    ),
+    ContractSensorDescription(
+        key="last_payment_date",
+        translation_key="last_payment_date",
+        device_class=SensorDeviceClass.DATE,
+        value=lambda d: _last_payment(d, "date"),
+        exists=lambda d: bool(payment_list(d.payments)),
     ),
     ContractSensorDescription(
         key="last_update_problems",
@@ -224,7 +265,7 @@ class MeterIndexSensor(_MeterSensor):
         reg = self._register()
         if not reg:
             return None
-        return {
+        attrs: dict[str, Any] = {
             "meter_number": reg["device"],
             "register": reg["code"],
             "previous_index": reg["old_value"],
@@ -232,6 +273,29 @@ class MeterIndexSensor(_MeterSensor):
             "max_accepted": reg["max_value"],
             "contract": self._meter,
         }
+        readings = self._readings()
+        if readings:
+            last = readings[-1]
+            attrs["last_reading_month"] = f"{last['year']}-{last['month']:02d}"
+            attrs["last_reading_type"] = last["type"]
+            attrs["readings"] = {
+                f"{r['year']}-{r['month']:02d}": (
+                    r["value"] if not r["type"] else f"{r['value']:g} ({r['type']})"
+                )
+                for r in readings[-36:]
+            }
+        return attrs
+
+    def _readings(self) -> list[dict[str, Any]]:
+        meter = self.meter_data
+        if meter is None:
+            return []
+        return [
+            r
+            for r in reading_history(meter.history)
+            if r["delivered"] == self._delivered
+            and (not r["device"] or r["device"] == self._device)
+        ]
 
 
 class ConsumptionSensor(_MeterSensor):

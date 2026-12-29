@@ -18,11 +18,24 @@ meter sensors come once for gas and once for electricity.
 | `Next due date` / `Days until due` | earliest due date (negative days = overdue) |
 | `Overdue invoice` (binary) | on when an unpaid invoice is past its due date |
 | `Balance` / `Prosumer balance` (RON) | the balance shown by Myline (prosumer only if you are one) |
-| `Meter index` (m³ / kWh) | last index of each meter, `total_increasing` — usable in the Energy dashboard |
+| `Last payment` (RON) / `Last payment date` | newest payment; the last 24 payments and `paid_this_year` in the attributes |
+| `Meter index` (m³ / kWh) | last index of each meter, `total_increasing` — usable in the Energy dashboard; past readings (month, value, who read it) in the `readings` attribute |
 | `Delivered energy index` (kWh) | prosumers: energy sent to the grid |
 | `Last month consumption` | last invoiced month, 24 months of history in the attributes |
 | `Self-reading window open` (binary) | on while E.ON accepts the self-reading; start / end in the attributes |
 | `Update problems` (diagnostic, disabled) | which endpoint failed at the last update |
+
+### History in the Energy dashboard
+
+Home Assistant only keeps what a sensor shows from the day it exists. The integration also
+writes the history E.ON keeps into Home Assistant's long-term statistics, so the past shows
+up in the Energy dashboard and in statistics graphs:
+
+* `eon_myline:<contract>_consumption` — invoiced consumption of each month (24 months, m³ or kWh);
+* `eon_myline:<contract>_<meter>_returned` — prosumers: energy sent to the grid, from the monthly readings.
+
+Add them in **Settings → Dashboards → Energy** (gas consumption, grid consumption, return to
+grid). E.ON only knows whole months, so each month is stored at its first hour.
 
 ## Install
 

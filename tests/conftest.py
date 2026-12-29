@@ -20,8 +20,10 @@ from custom_components.eon_myline.const import (
     PATH_GRAPHIC,
     PATH_INVOICES,
     PATH_LOGIN,
+    PATH_METER_HISTORY,
     PATH_METER_INDEX,
     PATH_MFA_LOGIN,
+    PATH_PAYMENTS,
     PATH_REFRESH,
 )
 
@@ -120,6 +122,42 @@ ELEC_INDEX = {
     },
     "readingPeriod": {"inPeriod": False, "allowedReading": True},
 }
+PAYMENTS_PAGE1 = {
+    "list": [
+        {"paymentDate": "2026-11-20", "value": 310.5, "paymentChannel": "Card"},
+        {"paymentDate": "2026-12-18", "value": 250},
+    ],
+    "hasNext": True,
+}
+PAYMENTS_PAGE2 = {"list": [{"paymentDate": "2025-12-15", "value": 199.99}], "hasNext": False}
+ELEC_HISTORY = {
+    "history": [
+        {
+            "year": 2026,
+            "meters": [
+                {
+                    "deviceNumber": "E200",
+                    "indexes": [
+                        {
+                            "code": "R",
+                            "readings": [
+                                {"month": 10, "value": 14800, "readingType": "02"},
+                                {"month": 11, "value": 15000, "readingType": "01"},
+                            ],
+                        },
+                        {
+                            "code": "P",
+                            "readings": [
+                                {"month": 10, "value": 8500, "readingType": "02"},
+                                {"month": 11, "value": 8800, "readingType": "01"},
+                            ],
+                        },
+                    ],
+                }
+            ],
+        }
+    ]
+}
 GRAPHIC = {
     "consumption": [
         {"year": 2026, "month": 10, "consumptionValue": 120, "consumptionValueDayValue": 3.9},
@@ -143,6 +181,10 @@ def mock_account(aioclient_mock, *, prosum: bool = True) -> None:
     aioclient_mock.get(url(PATH_METER_INDEX.format(contract=ELEC)), json=ELEC_INDEX)
     aioclient_mock.get(url(PATH_GRAPHIC.format(contract=GAS)), json=GRAPHIC)
     aioclient_mock.get(url(PATH_GRAPHIC.format(contract=ELEC)), json={"consumption": []})
+    aioclient_mock.get(url(PATH_METER_HISTORY.format(contract=GAS)), json={"history": []})
+    aioclient_mock.get(url(PATH_METER_HISTORY.format(contract=ELEC)), json=ELEC_HISTORY)
+    aioclient_mock.get(url(PATH_PAYMENTS) + f"?accountContract={DUO}&page=2", json=PAYMENTS_PAGE2)
+    aioclient_mock.get(url(PATH_PAYMENTS), json=PAYMENTS_PAGE1)
 
 
 def mock_login_ok(aioclient_mock) -> None:

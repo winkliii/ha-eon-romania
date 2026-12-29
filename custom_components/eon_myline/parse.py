@@ -238,3 +238,67 @@ def monthly_consumption(graphic: dict[str, Any] | None) -> list[dict[str, Any]]:
         )
     out.sort(key=lambda r: (r["year"], r["month"]))
     return out
+
+
+READING_TYPES = {"01": "distributor", "02": "self", "03": "estimated"}
+
+
+def payment_list(payments: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
+    """[{date, value, channel, document}] newest first, unreadable rows left out."""
+    out = []
+    for row in payments or []:
+        if not isinstance(row, dict):
+            continue
+        day = to_date(row.get("paymentDate") or row.get("date"))
+        value = to_float(row.get("value") if "value" in row else row.get("amount"))
+        if day is None or value is None:
+            continue
+        out.append(
+            {
+                "date": day,
+                "value": round(value, 2),
+                "channel": row.get("paymentChannel") or row.get("channel"),
+                "document": row.get("documentNumber") or row.get("invoiceNumber"),
+            }
+        )
+    out.sort(key=lambda r: r["date"], reverse=True)
+    return out
+
+
+def reading_history(history: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """Past readings: [{year, month, device, code, delivered, value, type}] oldest first."""
+    years = (history or {}).get("history") if isinstance(history, dict) else None
+    out = []
+    for year in years or []:
+        if not isinstance(year, dict) or not year.get("year"):
+            continue
+        for meter in year.get("meters") or []:
+            if not isinstance(meter, dict):
+                continue
+            device = str(meter.get("deviceNumber") or meter.get("meterNumber") or "")
+            registers = [r for r in meter.get("indexes") or [] if isinstance(r, dict)]
+            two_way = len(registers) >= 2 and any(
+                _register_code(r) == REGISTER_DELIVERED for r in registers
+            )
+            for register in registers:
+                code = _register_code(register)
+                for reading in register.get("readings") or []:
+                    if not isinstance(reading, dict) or not reading.get("month"):
+                        continue
+                    value = to_float(reading.get("value"))
+                    if value is None:
+                        continue
+                    kind = str(reading.get("readingType") or "")
+                    out.append(
+                        {
+                            "year": int(year["year"]),
+                            "month": int(reading["month"]),
+                            "device": device,
+                            "code": code,
+                            "delivered": two_way and code == REGISTER_DELIVERED,
+                            "value": value,
+                            "type": READING_TYPES.get(kind, kind or None),
+                        }
+                    )
+    out.sort(key=lambda r: (r["year"], r["month"]))
+    return out

@@ -45,9 +45,11 @@ from .const import (
     PATH_GRAPHIC,
     PATH_INVOICES,
     PATH_LOGIN,
+    PATH_METER_HISTORY,
     PATH_METER_INDEX,
     PATH_MFA_LOGIN,
     PATH_MFA_RESEND,
+    PATH_PAYMENTS,
     PATH_REFRESH,
     PATH_USER_DETAILS,
     REQUEST_RETRIES,
@@ -454,3 +456,23 @@ class EonClient:
         """Monthly consumption."""
         data = await self._get(PATH_GRAPHIC.format(contract=contract))
         return data if isinstance(data, dict) else {}
+
+    async def meter_history(self, contract: str) -> dict[str, Any]:
+        """Past meter readings, grouped by year."""
+        data = await self._get(PATH_METER_HISTORY.format(contract=contract))
+        return data if isinstance(data, dict) else {}
+
+    async def payments(self, contract: str, pages: int = 1) -> list[dict[str, Any]]:
+        """Payments made for the contract, newest pages first."""
+        out: list[dict[str, Any]] = []
+        for page in range(1, max(1, pages) + 1):
+            data = await self._get(PATH_PAYMENTS, {"accountContract": contract, "page": page})
+            if isinstance(data, list):
+                out.extend(p for p in data if isinstance(p, dict))
+                break
+            if not isinstance(data, dict):
+                break
+            out.extend(p for p in data.get("list") or [] if isinstance(p, dict))
+            if not data.get("hasNext"):
+                break
+        return out

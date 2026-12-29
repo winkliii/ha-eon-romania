@@ -70,6 +70,22 @@ async def test_sensors(hass, aioclient_mock, entry_factory, freezer: FrozenDateT
     assert float(cons.state) == 210 and cons.attributes["month"] == "2026-11"
     assert state(f"{DUO}_{GAS}_reading_window_gas", "binary_sensor").state == "on"
     assert state(f"{DUO}_{ELEC}_reading_window_electricity", "binary_sensor").state == "off"
+    pay = state(f"{DUO}_last_payment")
+    assert float(pay.state) == 250
+    assert [p["date"] for p in pay.attributes["payments"]] == [
+        "2026-12-18",
+        "2026-11-20",
+        "2025-12-15",
+    ]
+    assert pay.attributes["paid_this_year"] == 560.5
+    assert pay.attributes["payments"][1]["channel"] == "Card"
+    assert state(f"{DUO}_last_payment_date").state == "2026-12-18"
+    assert elec.attributes["readings"] == {
+        "2026-10": "14800 (self)",
+        "2026-11": "15000 (distributor)",
+    }
+    assert elec.attributes["last_reading_type"] == "distributor"
+    assert delivered.attributes["readings"]["2026-11"] == "8800 (distributor)"
     # no login at all: the stored session was still valid
     assert not [c for c in aioclient_mock.mock_calls if "userauth" in str(c[1])]
 
@@ -173,3 +189,15 @@ async def test_diagnostics_redacts(hass, aioclient_mock, entry_factory):
     assert "parola-de-test" not in text and "acc-old" not in text and "ref-old" not in text
     assert "Florilor" not in text
     assert diag["session"]["has_refresh_token"] is True
+
+
+async def test_history_skipped_without_recorder(hass):
+    from custom_components.eon_myline.coordinator import ContractData, MeterData
+    from custom_components.eon_myline.history import async_import_history
+
+    from .conftest import GRAPHIC
+
+    meter = MeterData(code="G1", kind="02", unit="m3", graphic=GRAPHIC)
+    await async_import_history(
+        hass, {"C": ContractData(code="C", kind="02", address="", meters={"G1": meter})}
+    )

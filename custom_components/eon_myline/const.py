@@ -53,6 +53,11 @@ PATH_BALANCE: Final = "/invoices/v1/invoices/invoice-balance"
 PATH_BALANCE_PROSUM: Final = "/invoices/v1/invoices/invoice-balance-prosum"
 PATH_GRAPHIC: Final = "/invoices/v1/invoices/graphic-consumption/{contract}"
 PATH_METER_INDEX: Final = "/meterreadings/v1/meter-reading/{contract}/index"
+PATH_METER_HISTORY: Final = "/meterreadings/v1/meter-reading/{contract}/history"
+PATH_PAYMENTS: Final = "/invoices/v1/payments/payment-list"
+
+# Pages of the payment list read on each update (newest first).
+PAYMENT_PAGES: Final = 3
 
 # Error codes returned in the JSON body by the gateway
 CODE_MFA_REQUIRED: Final = "6054"

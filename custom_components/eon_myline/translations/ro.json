@@ -104,6 +104,12 @@
       },
       "last_month_consumption_electricity": {
         "name": "Consum ultima lună curent"
+      },
+      "last_payment": {
+        "name": "Ultima plată"
+      },
+      "last_payment_date": {
+        "name": "Data ultimei plăți"
       }
     },
     "binary_sensor": {

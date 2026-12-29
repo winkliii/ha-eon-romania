@@ -64,3 +64,20 @@ def test_monthly_consumption():
     assert [(m["month"], m["value"]) for m in months] == [(10, 120), (11, 210)]
     assert parse.balance_value({"totalBalance": "12,30"}) == 12.3
     assert parse.balance_value({}) is None
+
+
+def test_payments_and_readings():
+    from .conftest import ELEC_HISTORY, PAYMENTS_PAGE1
+
+    pays = parse.payment_list(PAYMENTS_PAGE1["list"] + [{"paymentDate": "x", "value": 1}, "bad"])
+    assert [(str(p["date"]), p["value"]) for p in pays] == [
+        ("2026-12-18", 250),
+        ("2026-11-20", 310.5),
+    ]
+    rows = parse.reading_history(ELEC_HISTORY)
+    assert [(r["month"], r["code"], r["delivered"], r["type"]) for r in rows[:2]] == [
+        (10, "R", False, "self"),
+        (10, "P", True, "self"),
+    ]
+    assert parse.reading_history({"history": [{"year": 2026, "meters": "x"}]}) == []
+    assert parse.reading_history(None) == []

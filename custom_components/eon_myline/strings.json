@@ -104,6 +104,12 @@
       },
       "last_month_consumption_electricity": {
         "name": "Last month consumption electricity"
+      },
+      "last_payment": {
+        "name": "Last payment"
+      },
+      "last_payment_date": {
+        "name": "Last payment date"
       }
     },
     "binary_sensor": {
