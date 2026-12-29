@@ -15,6 +15,9 @@ PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
 
 async def async_setup_entry(hass: HomeAssistant, entry: EonConfigEntry) -> bool:
     """Set up one Myline account."""
+    from .frontend import async_setup_frontend  # noqa: PLC0415
+
+    await async_setup_frontend(hass)
 
     @callback
     def _save_token(token: TokenSet) -> None:

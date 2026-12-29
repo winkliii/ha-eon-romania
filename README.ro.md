@@ -37,6 +37,29 @@ istoricul pe care îl păstrează E.ON în statisticile pe termen lung ale HA, d
 Le adaugi din **Setări → Tablouri de bord → Energie** (consum gaz, consum din rețea, energie
 dată în rețea). E.ON știe doar luni întregi, așa că fiecare lună e pusă la prima ei oră.
 
+## Cardul pentru tabloul de bord
+
+Integrarea vine cu cardul ei, `custom:eon-myline-card` — nu trebuie adăugat ca resursă, se încarcă singur.
+Își găsește singur entitățile integrării, oricum s-ar numi.
+
+```yaml
+type: custom:eon-myline-card        # tot: plăți, gaz, curent
+```
+
+```yaml
+type: custom:eon-myline-card
+part: payments                      # sau: gas, electricity — câte un card pe secțiune
+contract: "002100000000"            # opțional: care contract, dacă ai mai multe
+```
+
+* **Plăți** — suma de plată mare, o etichetă cu scadența (albastru, portocaliu cu 5 zile înainte, roșu la
+  restanță, verde când n-ai nimic de plată), soldul de prosumator, ultima plată, plătit anul acesta, ultimele plăți.
+* **Gaz / Curent** — consumul facturat pe luni ca bare (o culoare pe an); atingi o bară și vezi luna și
+  diferența față de aceeași lună de anul trecut. Indexul contorului cu ultima citire și cine a citit, indexul
+  de energie livrată la prosumatori, perioada de autocitire, media lunară.
+
+Textele urmează limba din Home Assistant (română sau engleză).
+
 ## Instalare
 
 HACS → ⋮ → *Custom repositories* → `https://github.com/winkliii/ha-eon-romania`,

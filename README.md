@@ -37,6 +37,29 @@ up in the Energy dashboard and in statistics graphs:
 Add them in **Settings → Dashboards → Energy** (gas consumption, grid consumption, return to
 grid). E.ON only knows whole months, so each month is stored at its first hour.
 
+## Dashboard card
+
+The integration ships its own card, `custom:eon-myline-card` — no resource to add, it loads by itself.
+It finds the integration's entities alone, whatever their entity ids are.
+
+```yaml
+type: custom:eon-myline-card        # everything: payments, gas, electricity
+```
+
+```yaml
+type: custom:eon-myline-card
+part: payments                      # or: gas, electricity — one card per section
+contract: "002100000000"            # optional: which contract, when you have several
+```
+
+* **Payments** — amount to pay in large, a pill with the due date (blue, orange 5 days before, red when
+  overdue, green when nothing is due), prosumer balance, last payment, paid this year, the last payments.
+* **Gas / Electricity** — invoiced consumption per month as bars (one colour per year); tap a bar to see the
+  month and the change from the same month a year before. Meter index with the last reading and who read
+  it, delivered-energy index for prosumers, the self-reading window, the monthly average.
+
+Texts follow the language of Home Assistant (Romanian or English).
+
 ## Install
 
 HACS → ⋮ → *Custom repositories* → `https://github.com/winkliii/ha-eon-romania`,
