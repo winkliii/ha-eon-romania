@@ -50,6 +50,7 @@ type: custom:eon-myline-card        # everything: payments, gas, electricity
 type: custom:eon-myline-card
 part: payments                      # or: gas, electricity — one card per section
 contract: "002100000000"            # optional: which contract, when you have several
+language: ro                        # optional: ro or en (default: the language of Home Assistant)
 ```
 
 * **Payments** — amount to pay in large, a pill with the due date (blue, orange 5 days before, red when

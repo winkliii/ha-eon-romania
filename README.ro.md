@@ -50,6 +50,7 @@ type: custom:eon-myline-card        # tot: plăți, gaz, curent
 type: custom:eon-myline-card
 part: payments                      # sau: gas, electricity — câte un card pe secțiune
 contract: "002100000000"            # opțional: care contract, dacă ai mai multe
+language: ro                        # opțional: ro sau en (implicit: limba din Home Assistant)
 ```
 
 * **Plăți** — suma de plată mare, o etichetă cu scadența (albastru, portocaliu cu 5 zile înainte, roșu la

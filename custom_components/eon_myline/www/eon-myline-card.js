@@ -1,8 +1,9 @@
 // E.ON Myline România — dashboard card. Served by the integration, no resource to add.
 // Finds the integration's entities by itself (platform + translation key), so it works whatever the
-// entity ids are. Config: { type: custom:eon-myline-card, part: payments | gas | electricity, contract: "<code or name>" }
+// entity ids are. Config: { type: custom:eon-myline-card, part: payments | gas | electricity, contract: "<code or name>",
+// language: ro | en }
 // Without part every available part is shown; without contract the first E.ON contract is used.
-const EMC_VERSION = "0.3.0";
+const EMC_VERSION = "0.3.1";
 const EMC_DOMAIN = "eon_myline";
 
 const EMC_TEXT = {
@@ -111,7 +112,7 @@ class EonMylineCard extends HTMLElement {
   getGridOptions() { return { columns: 12 }; }
   set hass(h) {
     this._h = h;
-    const lang = (h.locale?.language || h.language || "en").startsWith("ro") ? "ro" : "en";
+    const lang = String(this._c.language || h.locale?.language || h.language || "en").startsWith("ro") ? "ro" : "en";
     if (!this._b || lang !== this._lang) { this._lang = lang; this._T = EMC_TEXT[lang]; this._build(); }
     this._upd();
   }
