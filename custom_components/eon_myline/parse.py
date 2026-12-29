@@ -147,7 +147,8 @@ def balance_value(balance: dict[str, Any] | None) -> float | None:
 
 
 def _register_code(register: dict[str, Any]) -> str:
-    return str(register.get("code") or "").strip().upper()
+    # The index endpoint calls it "code", the history endpoint "indexType".
+    return str(register.get("code") or register.get("indexType") or "").strip().upper()
 
 
 def meter_registers(meter_index: dict[str, Any] | None) -> list[dict[str, Any]]:
@@ -275,7 +276,12 @@ def reading_history(history: dict[str, Any] | None) -> list[dict[str, Any]]:
         for meter in year.get("meters") or []:
             if not isinstance(meter, dict):
                 continue
-            device = str(meter.get("deviceNumber") or meter.get("meterNumber") or "")
+            device = str(
+                meter.get("meterSeries")
+                or meter.get("deviceNumber")
+                or meter.get("meterNumber")
+                or ""
+            )
             registers = [r for r in meter.get("indexes") or [] if isinstance(r, dict)]
             two_way = len(registers) >= 2 and any(
                 _register_code(r) == REGISTER_DELIVERED for r in registers
@@ -300,5 +306,10 @@ def reading_history(history: dict[str, Any] | None) -> list[dict[str, Any]]:
                             "type": READING_TYPES.get(kind, kind or None),
                         }
                     )
-    out.sort(key=lambda r: (r["year"], r["month"]))
-    return out
+    # A month can have several readings (corrections, meter swaps): keep the highest.
+    best: dict[tuple, dict[str, Any]] = {}
+    for row in out:
+        key = (row["year"], row["month"], row["device"], row["code"])
+        if key not in best or row["value"] > best[key]["value"]:
+            best[key] = row
+    return sorted(best.values(), key=lambda r: (r["year"], r["month"]))

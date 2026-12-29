@@ -81,3 +81,42 @@ def test_payments_and_readings():
     ]
     assert parse.reading_history({"history": [{"year": 2026, "meters": "x"}]}) == []
     assert parse.reading_history(None) == []
+
+
+def test_reading_history_real_shape():
+    """meterSeries / indexType, a meter swap, a month read twice."""
+    history = {
+        "history": [
+            {
+                "year": 2025,
+                "meters": [
+                    {
+                        "meterSeries": "OLD",
+                        "indexes": [
+                            {
+                                "indexType": "ME",
+                                "readings": [{"month": 11, "value": 12100, "readingType": "02"}],
+                            }
+                        ],
+                    },
+                    {
+                        "meterSeries": "NEW",
+                        "indexes": [
+                            {
+                                "indexType": "ME",
+                                "readings": [
+                                    {"month": 12, "value": 50, "readingType": "01"},
+                                    {"month": 12, "value": 40, "readingType": "03"},
+                                ],
+                            }
+                        ],
+                    },
+                ],
+            }
+        ]
+    }
+    rows = parse.reading_history(history)
+    assert [(r["device"], r["code"], r["month"], r["value"]) for r in rows] == [
+        ("OLD", "ME", 11, 12100),
+        ("NEW", "ME", 12, 50),
+    ]

@@ -273,7 +273,7 @@ class MeterIndexSensor(_MeterSensor):
             "max_accepted": reg["max_value"],
             "contract": self._meter,
         }
-        readings = self._readings()
+        readings = self._readings(reg["code"])
         if readings:
             last = readings[-1]
             attrs["last_reading_month"] = f"{last['year']}-{last['month']:02d}"
@@ -286,7 +286,7 @@ class MeterIndexSensor(_MeterSensor):
             }
         return attrs
 
-    def _readings(self) -> list[dict[str, Any]]:
+    def _readings(self, code: str) -> list[dict[str, Any]]:
         meter = self.meter_data
         if meter is None:
             return []
@@ -295,6 +295,7 @@ class MeterIndexSensor(_MeterSensor):
             for r in reading_history(meter.history)
             if r["delivered"] == self._delivered
             and (not r["device"] or r["device"] == self._device)
+            and (not code or not r["code"] or r["code"] == code)
         ]
 
 
