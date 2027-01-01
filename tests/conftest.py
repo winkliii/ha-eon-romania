@@ -16,6 +16,7 @@ from custom_components.eon_myline.const import (
     DOMAIN,
     PATH_BALANCE,
     PATH_BALANCE_PROSUM,
+    PATH_CONTRACT_DETAILS,
     PATH_CONTRACTS,
     PATH_GRAPHIC,
     PATH_INVOICES,
@@ -167,6 +168,21 @@ GRAPHIC = {
 }
 
 
+ELEC_DETAILS = {
+    "accountContract": ELEC,
+    "supplierAndDistributionPrice": {
+        "contractualPrice": 0.6891,
+        "contractualPriceWithVat": "0,8338",
+        "priceComponents": {
+            "supplierPrice": 0.3501,
+            "distributionPrice": 0.2890,
+            "transportPrice": 0.0500,
+        },
+        "pcs": None,
+    },
+}
+
+
 def mock_account(aioclient_mock, *, prosum: bool = True) -> None:
     """Register the data endpoints (login / refresh are set by each test)."""
     aioclient_mock.get(url(PATH_CONTRACTS) + f"?collectiveContract={DUO}", json=SUBCONTRACTS)
@@ -183,6 +199,8 @@ def mock_account(aioclient_mock, *, prosum: bool = True) -> None:
     aioclient_mock.get(url(PATH_GRAPHIC.format(contract=ELEC)), json={"consumption": []})
     aioclient_mock.get(url(PATH_METER_HISTORY.format(contract=GAS)), json={"history": []})
     aioclient_mock.get(url(PATH_METER_HISTORY.format(contract=ELEC)), json=ELEC_HISTORY)
+    aioclient_mock.get(url(PATH_CONTRACT_DETAILS.format(contract=ELEC)), json=ELEC_DETAILS)
+    aioclient_mock.get(url(PATH_CONTRACT_DETAILS.format(contract=GAS)), status=404)
     aioclient_mock.get(url(PATH_PAYMENTS) + f"?accountContract={DUO}&page=2", json=PAYMENTS_PAGE2)
     aioclient_mock.get(url(PATH_PAYMENTS), json=PAYMENTS_PAGE1)
 

@@ -55,6 +55,7 @@ PATH_GRAPHIC: Final = "/invoices/v1/invoices/graphic-consumption/{contract}"
 PATH_METER_INDEX: Final = "/meterreadings/v1/meter-reading/{contract}/index"
 PATH_METER_HISTORY: Final = "/meterreadings/v1/meter-reading/{contract}/history"
 PATH_PAYMENTS: Final = "/invoices/v1/payments/payment-list"
+PATH_CONTRACT_DETAILS: Final = "/partners/v2/account-contracts/{contract}"
 
 # Pages of the payment list read on each update (newest first).
 PAYMENT_PAGES: Final = 3

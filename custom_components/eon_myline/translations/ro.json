@@ -110,6 +110,15 @@
       },
       "last_payment_date": {
         "name": "Data ultimei plăți"
+      },
+      "price": {
+        "name": "Preț (cu TVA)"
+      },
+      "price_gas": {
+        "name": "Preț gaz (cu TVA)"
+      },
+      "price_electricity": {
+        "name": "Preț curent (cu TVA)"
       }
     },
     "binary_sensor": {

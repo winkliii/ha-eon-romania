@@ -24,6 +24,7 @@ from .parse import (
     KIND_COLLECTIVE,
     KIND_GAS,
     balance_value,
+    contract_price,
     invoice_summary,
     invoices_due,
     meter_registers,
@@ -175,6 +176,8 @@ async def async_setup_entry(
                         MeterIndexSensor(coordinator, code, meter_code, device, True, suffix)
                     )
             entities.append(ConsumptionSensor(coordinator, code, meter_code, suffix))
+            if contract_price(meter.details):
+                entities.append(PriceSensor(coordinator, code, meter_code, suffix))
     async_add_entities(entities)
 
 
@@ -327,3 +330,37 @@ class ConsumptionSensor(_MeterSensor):
             "per_day": last["per_day"],
             "history": {f"{m['year']}-{m['month']:02d}": m["value"] for m in months[-24:]},
         }
+
+
+class PriceSensor(_MeterSensor):
+    """Contractual price per kWh with VAT (for the Energy dashboard), parts in the attributes."""
+
+    _attr_suggested_display_precision = 4
+
+    def __init__(
+        self, coordinator: EonCoordinator, contract: str, meter: str, suffix: str | None
+    ) -> None:
+        super().__init__(coordinator, contract, meter, _key("price", suffix))
+
+    def _price(self) -> dict[str, float] | None:
+        meter = self.meter_data
+        return contract_price(meter.details) if meter else None
+
+    @property
+    def native_unit_of_measurement(self) -> str:
+        # E.ON bills in lei whatever the currency set in Home Assistant.
+        return f"RON/{UnitOfEnergy.KILO_WATT_HOUR}"
+
+    @property
+    def native_value(self) -> float | None:
+        price = self._price()
+        if not price:
+            return None
+        return price.get("with_vat", price.get("without_vat"))
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        price = self._price()
+        if not price:
+            return None
+        return {k: v for k, v in price.items() if k != "with_vat"}

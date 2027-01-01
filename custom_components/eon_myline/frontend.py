@@ -13,7 +13,7 @@ from .const import DOMAIN
 CARD_FILE = "eon-myline-card.js"
 STATIC_URL = f"/{DOMAIN}_static"
 FRONTEND_DIR = Path(__file__).parent / "www"
-CARD_VERSION = "0.3.1"
+CARD_VERSION = "0.4.0"
 CARD_URL = f"{STATIC_URL}/{CARD_FILE}?v={CARD_VERSION}"
 
 

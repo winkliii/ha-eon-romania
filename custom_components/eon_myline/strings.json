@@ -110,6 +110,15 @@
       },
       "last_payment_date": {
         "name": "Last payment date"
+      },
+      "price": {
+        "name": "Price (with VAT)"
+      },
+      "price_gas": {
+        "name": "Price gas (with VAT)"
+      },
+      "price_electricity": {
+        "name": "Price electricity (with VAT)"
       }
     },
     "binary_sensor": {

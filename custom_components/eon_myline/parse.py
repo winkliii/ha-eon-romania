@@ -313,3 +313,31 @@ def reading_history(history: dict[str, Any] | None) -> list[dict[str, Any]]:
         if key not in best or row["value"] > best[key]["value"]:
             best[key] = row
     return sorted(best.values(), key=lambda r: (r["year"], r["month"]))
+
+
+def _num(value: Any) -> float | None:
+    try:
+        return float(str(value).replace(",", ".")) if value not in (None, "") else None
+    except ValueError:
+        return None
+
+
+def contract_price(details: dict[str, Any] | None) -> dict[str, float] | None:
+    """Contractual price of a (sub-)contract, in lei per kWh, or None if E.ON sends none."""
+    if not isinstance(details, dict):
+        return None
+    price = details.get("supplierAndDistributionPrice") or details.get("accountContractPrice")
+    if not isinstance(price, dict):
+        return None
+    out = {
+        "with_vat": _num(price.get("contractualPriceWithVat")),
+        "without_vat": _num(price.get("contractualPrice")),
+    }
+    parts = price.get("priceComponents")
+    if isinstance(parts, dict):
+        out["supplier"] = _num(parts.get("supplierPrice"))
+        out["distribution"] = _num(parts.get("distributionPrice"))
+        out["transport"] = _num(parts.get("transportPrice"))
+    out["pcs"] = _num(price.get("pcs"))
+    out = {k: v for k, v in out.items() if v is not None}
+    return out if out.get("with_vat") is not None or out.get("without_vat") is not None else None

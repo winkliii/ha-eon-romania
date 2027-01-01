@@ -120,3 +120,12 @@ def test_reading_history_real_shape():
         ("OLD", "ME", 11, 12100),
         ("NEW", "ME", 12, 50),
     ]
+
+
+def test_contract_price():
+    assert parse.contract_price({}) is None
+    assert parse.contract_price({"supplierAndDistributionPrice": {"pcs": 10.5}}) is None
+    got = parse.contract_price(
+        {"accountContractPrice": {"contractualPrice": "0,31", "contractualPriceWithVat": None}}
+    )
+    assert got == {"without_vat": 0.31}

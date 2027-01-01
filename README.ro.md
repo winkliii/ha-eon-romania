@@ -19,6 +19,7 @@ senzorii de contor apar o dată pentru gaz și o dată pentru curent.
 | `Factură restantă` (binar) | pornit când o factură neachitată a trecut de scadență |
 | `Sold` / `Sold prosumator` (RON) | soldul din Myline (cel de prosumator doar dacă ești prosumator) |
 | `Ultima plată` (RON) / `Data ultimei plăți` | cea mai nouă plată; ultimele 24 de plăți și `paid_this_year` (plătit anul ăsta) în atribute |
+| `Preț gaz` / `Preț curent` (RON/kWh, cu TVA) | prețul contractual pe kWh, cu TVA — doar unde îl trimite E.ON; fără TVA și componentele (furnizare, distribuție, transport) în atribute. Îl poți pune ca preț al rețelei în panoul Energie. |
 | `Index contor` (m³ / kWh) | ultimul index al fiecărui contor, `total_increasing` — merge în panoul Energie; citirile vechi (luna, valoarea, cine a citit) în atributul `readings` |
 | `Index energie livrată` (kWh) | prosumatori: energia dată în rețea |
 | `Consum ultima lună` | ultima lună facturată, istoricul pe 24 de luni în atribute |

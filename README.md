@@ -19,6 +19,7 @@ meter sensors come once for gas and once for electricity.
 | `Overdue invoice` (binary) | on when an unpaid invoice is past its due date |
 | `Balance` / `Prosumer balance` (RON) | the balance shown by Myline (prosumer only if you are one) |
 | `Last payment` (RON) / `Last payment date` | newest payment; the last 24 payments and `paid_this_year` in the attributes |
+| `Price gas` / `Price electricity` (RON/kWh, with VAT) | contractual price per kWh, with VAT — only where E.ON sends it; without VAT and the parts (supply, distribution, transport) in the attributes. Use it as the grid price in the Energy dashboard. |
 | `Meter index` (m³ / kWh) | last index of each meter, `total_increasing` — usable in the Energy dashboard; past readings (month, value, who read it) in the `readings` attribute |
 | `Delivered energy index` (kWh) | prosumers: energy sent to the grid |
 | `Last month consumption` | last invoiced month, 24 months of history in the attributes |

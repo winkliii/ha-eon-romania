@@ -41,6 +41,7 @@ from .const import (
     MOBILE_VERIFY_SECRET,
     PATH_BALANCE,
     PATH_BALANCE_PROSUM,
+    PATH_CONTRACT_DETAILS,
     PATH_CONTRACTS,
     PATH_GRAPHIC,
     PATH_INVOICES,
@@ -460,6 +461,11 @@ class EonClient:
     async def meter_history(self, contract: str) -> dict[str, Any]:
         """Past meter readings, grouped by year."""
         data = await self._get(PATH_METER_HISTORY.format(contract=contract))
+        return data if isinstance(data, dict) else {}
+
+    async def contract_details(self, contract: str) -> dict[str, Any]:
+        """Details of one (sub-)contract, with the contractual price."""
+        data = await self._get(PATH_CONTRACT_DETAILS.format(contract=contract))
         return data if isinstance(data, dict) else {}
 
     async def payments(self, contract: str, pages: int = 1) -> list[dict[str, Any]]:

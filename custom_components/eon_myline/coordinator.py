@@ -44,6 +44,7 @@ class MeterData:
     meter: dict[str, Any] = field(default_factory=dict)
     graphic: dict[str, Any] = field(default_factory=dict)
     history: dict[str, Any] = field(default_factory=dict)
+    details: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -173,6 +174,13 @@ class EonCoordinator(DataUpdateCoordinator[dict[str, ContractData]]):
                 prev.history if prev else {},
                 True,
             )
+            details = await self._part(
+                data,
+                f"details {sub_code}",
+                c.contract_details(sub_code),
+                prev.details if prev else {},
+                True,
+            )
             data.meters[sub_code] = MeterData(
                 code=sub_code,
                 kind=sub_kind,
@@ -181,6 +189,7 @@ class EonCoordinator(DataUpdateCoordinator[dict[str, ContractData]]):
                 meter=meter,
                 graphic=graphic,
                 history=history,
+                details=details,
             )
 
         if old is None and data.errors and len(data.errors) >= 2 + len(subs) * 2:

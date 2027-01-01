@@ -3,7 +3,7 @@
 // entity ids are. Config: { type: custom:eon-myline-card, part: payments | gas | electricity, contract: "<code or name>",
 // language: ro | en }
 // Without part every available part is shown; without contract the first E.ON contract is used.
-const EMC_VERSION = "0.3.1";
+const EMC_VERSION = "0.4.0";
 const EMC_DOMAIN = "eon_myline";
 
 const EMC_TEXT = {

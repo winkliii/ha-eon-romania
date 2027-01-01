@@ -86,6 +86,13 @@ async def test_sensors(hass, aioclient_mock, entry_factory, freezer: FrozenDateT
     }
     assert elec.attributes["last_reading_type"] == "distributor"
     assert delivered.attributes["readings"]["2026-11"] == "8800 (distributor)"
+    price = state(f"{DUO}_{ELEC}_price_electricity")
+    assert float(price.state) == 0.8338
+    assert price.attributes["unit_of_measurement"] == "RON/kWh"
+    assert price.attributes["without_vat"] == 0.6891
+    assert price.attributes["distribution"] == 0.289
+    # no price from E.ON for gas: no sensor
+    assert _id(hass, f"{DUO}_{GAS}_price_gas", "sensor") is None
     # no login at all: the stored session was still valid
     assert not [c for c in aioclient_mock.mock_calls if "userauth" in str(c[1])]
 
